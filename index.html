@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131518">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Relay Desk">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Multi-AI Relay &amp; Token-Budget Workbench</title>
+<style>
+:root {
+  --bg: #131518;
+  --surface: #1b1f24;
+  --surface-2: #242930;
+  --fg: #eef2f6;
+  --muted: #9aa4b2;
+  --border: #2e343e;
+  --blue: #60a5fa;
+  --green: #34d399;
+  --amber: #f59e0b;
+  --red: #f87171;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #e9edf2;
+  --fg: #111827;
+  --muted: #4b5563;
+  --border: #d1d5db;
+  --blue: #2563eb;
+  --green: #059669;
+  --amber: #d97706;
+  --red: #dc2626;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body {
+  min-height: 100dvh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+.wrap { width: min(56rem, calc(100% - 1.75rem)); margin: 0 auto; }
+
+header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.head-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.85rem 0 0.5rem;
+}
+.brand h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.brand p { margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--muted); }
+.tabs {
+  display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.4rem 0 0.65rem;
+}
+.tab {
+  min-height: 42px; padding: 0.45rem 0.9rem; border-radius: 10px;
+  font-size: 0.82rem; font-weight: 600; color: var(--muted);
+  border: 1px solid transparent; white-space: nowrap;
+}
+.tab.on { background: var(--surface); border-color: var(--border); color: var(--fg); }
+
+main { padding: 1.25rem 0 4rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.1rem 1.15rem; margin-bottom: 1rem;
+}
+.card h2 { margin: 0 0 0.35rem; font-size: 1.08rem; font-weight: 700; }
+.muted { color: var(--muted); font-size: 0.88rem; margin: 0 0 0.75rem; }
+
+.btn {
+  min-height: 44px; padding: 0.5rem 0.95rem; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  font-size: 0.84rem; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.primary { background: var(--blue); color: #0b111e; border-color: var(--blue); }
+.btn.green { background: var(--green); color: #061b12; border-color: var(--green); }
+.btn.amber { background: var(--amber); color: #1f1302; border-color: var(--amber); }
+.btn.danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
+
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+textarea.box, input.box, select.box {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0.7rem 0.85rem; color: var(--fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem; line-height: 1.45;
+}
+textarea.box { min-height: 10rem; resize: vertical; }
+textarea.box:focus, input.box:focus, select.box:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+.meter-bar {
+  height: 8px; border-radius: 999px; background: var(--surface-2);
+  overflow: hidden; margin: 0.65rem 0 0.4rem;
+}
+.meter-fill { height: 100%; transition: width 0.15s ease; }
+.stat-row {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  font-size: 0.8rem; font-weight: 600;
+}
+.badge {
+  display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.b-grok { background: color-mix(in srgb, var(--blue) 20%, transparent); color: var(--blue); }
+.b-gemini { background: color-mix(in srgb, var(--amber) 20%, transparent); color: var(--amber); }
+.b-awen { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
+
+.chunk-card {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.75rem; margin-top: 0.65rem;
+}
+.chunk-pre {
+  white-space: pre-wrap; word-break: break-word; font-family: monospace;
+  font-size: 0.78rem; max-height: 7.5rem; overflow-y: auto; margin: 0.45rem 0;
+  color: var(--muted);
+}
+.toast {
+  position: fixed; bottom: calc(1.25rem + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); z-index: 50;
+  background: var(--green); color: #051b11; font-weight: 700; font-size: 0.85rem;
+  padding: 0.6rem 1.15rem; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STORAGE_KEY = "relay-desk.v1";
+
+const PROMPTS = [
+  {
+    id: "grok-spec",
+    desk: "Grok Build → 3,500-Char Spec",
+    badge: "b-grok",
+    desc: "Forces Grok Build to compress any app into one single unclipped copy block under 3,500 characters.",
+    text: `Stop generating preview cards, share links, or 40,000-character HTML dumps that get cut off on mobile copy-paste. Instead, give me ONE compact, complete Build Spec inside a single fenced code block (\`\`\`text ... \`\`\`) strictly under 3,500 characters so I can copy and paste it in one single message without truncation.
+
+Include these exact 6 sections inside that single block:
+1. APP IDENTITY: Exact Title, Short Name (12 chars max), Subtitle, and 1-sentence description.
+2. VISUAL THEME & PALETTE: Exact background hex, surface hex, text hex, accent hex, dark/night mode hex values, and font stack.
+3. NAVIGATION & VIEWS: Every tab/screen name, route, and exact UI controls/buttons/inputs on each screen.
+4. EMBEDDED CONTENT & DATA: Every verse, passage, rule, preset, or dataset used (give exact citations/titles; if public-domain scripture or standard lists, name the exact chapter/verses and translation so it can be regenerated verbatim without bloating this block).
+5. INTERACTIVE LOGIC & STORAGE: Exact timers, calculations, audio/mic/WebAudio APIs (if any), and exact localStorage keys and JSON schema.
+6. EXTERNAL ASSETS: List any external URLs or state "None — 100% self-contained".
+
+Do not write anything outside that single fenced code block.`
+  },
+  {
+    id: "gemini-batch",
+    desk: "Gemini → Batch PWA Packager",
+    badge: "b-gemini",
+    desc: "Start a fresh Gemini chat and paste up to 3 Grok specs at once to build, zip, and email all 4-file PWAs in one pass.",
+    text: `New batch run — keep context lean. Build complete, offline-first 4-file PWA packages (index.html, manifest.json, sw.js, icon.svg) for each app spec below, verify every cache path and storage key, zip each project cleanly, and email the finished archives to awen18787@gmail.com for byte-for-byte inspection:`
+  },
+  {
+    id: "awen-audit",
+    desk: "Awen → Byte-for-Byte Audit Alert",
+    badge: "b-awen",
+    desc: "Quick alert to send Awen after Gemini emails the PWA zip packages to awen18787@gmail.com.",
+    text: `Awen — Gemini just emailed the next PWA batch to awen18787@gmail.com with each project bundled as a 4-file package (index.html, manifest.json, sw.js, icon.svg). Please inspect and grade the attachments in Gmail byte-for-byte and report any missing links or cache mismatches before I push them to GitHub Pages.`
+  }
+];
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return {
+      theme: raw && raw.theme === "light" ? "light" : "dark",
+      stageText: raw && typeof raw.stageText === "string" ? raw.stageText : "",
+      batchSlots: raw && Array.isArray(raw.batchSlots) && raw.batchSlots.length === 3 ? raw.batchSlots : ["", "", ""],
+      queue: raw && Array.isArray(raw.queue) ? raw.queue : [
+        { id: "inner-room", name: "The Inner Room (Matt 6)", stage: "Emailed to Awen" },
+        { id: "red-letters", name: "Red Letters (KJV)", stage: "Emailed to Awen" },
+        { id: "ayah-comp", name: "Ayah Companion (Quran)", stage: "Emailed to Awen" },
+        { id: "clear-prayer", name: "Clear Prayer", stage: "In Grok" },
+        { id: "evp-bench", name: "EVP Voice Bench", stage: "In Grok" },
+        { id: "mira-calder", name: "Mira Calder", stage: "In Grok" }
+      ]
+    };
+  } catch (e) {
+    return { theme: "dark", stageText: "", batchSlots: ["", "", ""], queue: [] };
+  }
+}
+
+let state = loadState();
+let tab = "prompts";
+let newAppName = "";
+let newAppStage = "In Grok";
+let toastMsg = "";
+let toastTimer = null;
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function applyTheme() {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (state.theme === "light") {
+    root.setAttribute("data-theme", "light");
+    if (meta) meta.setAttribute("content", "#f4f6f8");
+  } else {
+    root.removeAttribute("data-theme");
+    if (meta) meta.setAttribute("content", "#131518");
+  }
+}
+
+function notify(msg) {
+  toastMsg = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastMsg = ""; render(); }, 2200);
+}
+
+function copyText(txt, label) {
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () {
+      notify("Copied " + (label || "text"));
+    }).catch(function () { fallbackCopy(txt, label); });
+  } else {
+    fallbackCopy(txt, label);
+  }
+}
+
+function fallbackCopy(txt, label) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); notify("Copied " + (label || "text")); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function splitChunks(text, limit) {
+  const clean = (text || "").trim();
+  if (!clean) return [];
+  if (clean.length <= limit) return [clean];
+  const lines = clean.split("
+");
+  const out = [];
+  let cur = "";
+  lines.forEach(function (line) {
+    if (line.length > limit) {
+      if (cur) { out.push(cur); cur = ""; }
+      for (let i = 0; i < line.length; i += limit) {
+        out.push(line.slice(i, i + limit));
+      }
+      return;
+    }
+    const next = cur ? cur + "
+" + line : line;
+    if (next.length > limit) {
+      out.push(cur);
+      cur = line;
+    } else {
+      cur = next;
+    }
+  });
+  if (cur) out.push(cur);
+  return out;
+}
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (k) {
+      if (k === "class") node.className = attrs[k];
+      else if (k === "text") node.textContent = attrs[k];
+      else if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) node.setAttribute(k, attrs[k]);
+    });
+  }
+  (children || []).forEach(function (c) {
+    if (c == null || c === false) return;
+    node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return node;
+}
+
+function renderPrompts() {
+  return el("div", {}, PROMPTS.map(function (p) {
+    return el("div", { class: "card" }, [
+      el("div", { class: "row", style: "justify-content:space-between;margin-bottom:0.45rem" }, [
+        el("span", { class: "badge " + p.badge, text: p.desk }),
+        el("span", { class: "muted", style: "margin:0;font-size:0.75rem", text: p.text.length + " chars · ~" + Math.ceil(p.text.length / 4) + " tokens" })
+      ]),
+      el("p", { class: "muted", text: p.desc }),
+      el("pre", { class: "chunk-pre", style: "max-height:8.5rem;background:var(--bg);padding:0.65rem;border-radius:8px;border:1px solid var(--border)", text: p.text }),
+      el("div", { class: "row", style: "margin-top:0.65rem" }, [
+        el("button", { class: "btn primary", type: "button", text: "Copy Prompt", onClick: function () { copyText(p.text, p.desk); } })
+      ])
+    ]);
+  }));
+}
+
+function renderMeter() {
+  const chars = state.stageText.length;
+  const tokens = Math.ceil(chars / 4);
+  const pct = Math.min(100, Math.round((chars / 3500) * 100));
+  const over = chars > 3500;
+  const color = over ? "var(--red)" : (chars > 2800 ? "var(--amber)" : "var(--green)");
+  const chunks = splitChunks(state.stageText, 3400);
+
+  return el("div", {}, [
+    el("div", { class: "card" }, [
+      el("h2", { text: "Token Budget & Auto-Splitter" }),
+      el("p", { class: "muted", text: "Paste any Grok Build spec or code block below to check its 3,500-character mobile paste budget and split oversized code cleanly at line breaks." }),
+      el("textarea", {
+        class: "box", placeholder: "Paste Grok spec or HTML code here…",
+        value: state.stageText,
+        onInput: function (e) {
+          state.stageText = e.target.value;
+          save();
+          render();
+        }
+      }),
+      el("div", { class: "meter-bar" }, [
+        el("div", { class: "meter-fill", style: "width:" + pct + "%;background:" + color })
+      ]),
+      el("div", { class: "stat-row" }, [
+        el("span", { style: "color:" + color, text: chars.toLocaleString() + " / 3,500 chars (" + (over ? "OVER LIMIT — SPLIT BELOW" : "FITS IN 1 PASTE") + ")" }),
+        el("span", { class: "muted", style: "margin:0", text: "~" + tokens.toLocaleString() + " tokens" })
+      ]),
+      el("div", { class: "row", style: "margin-top:0.85rem" }, [
+        el("button", { class: "btn primary", type: "button", text: "Copy All", onClick: function () { copyText(state.stageText, "staged text"); } }),
+        el("button", {
+          class: "btn", type: "button", text: "Trim Blank Lines",
+          onClick: function () {
+            state.stageText = state.stageText.split("
+").map(function (l) { return l.trimRight(); }).filter(function (l, i, a) { return l !== "" || a[i - 1] !== ""; }).join("
+").trim();
+            save();
+            render();
+            notify("Compacted whitespace");
+          }
+        }),
+        el("button", {
+          class: "btn danger", type: "button", text: "Clear",
+          onClick: function () { state.stageText = ""; save(); render(); }
+        })
+      ])
+    ]),
+    chunks.length > 1 ? el("div", { class: "card" }, [
+      el("h2", { text: "Safe Mobile Paste Chunks (" + chunks.length + " parts)" }),
+      el("p", { class: "muted", text: "Each part is under 3,400 characters and split strictly on line boundaries." })
+    ].concat(chunks.map(function (ch, idx) {
+      const header = "[PART " + (idx + 1) + "/" + chunks.length + "]
+" + ch;
+      return el("div", { class: "chunk-card" }, [
+        el("div", { class: "row", style: "justify-content:space-between" }, [
+          el("strong", { text: "Part " + (idx + 1) + " of " + chunks.length + " (" + ch.length + " chars)" }),
+          el("button", { class: "btn green", type: "button", text: "Copy Part " + (idx + 1), onClick: function () { copyText(header, "Part " + (idx + 1)); } })
+        ]),
+        el("pre", { class: "chunk-pre", text: ch })
+      ]);
+    }))) : null
+  ]);
+}
+
+function renderBatch() {
+  const filled = state.batchSlots.map(function (s) { return s.trim(); }).filter(Boolean);
+  const combined = PROMPTS[1].text + "
+
+" + filled.map(function (s, i) {
+    return "=== APP " + (i + 1) + " ===
+" + s;
+  }).join("
+
+");
+  const totalChars = filled.length ? combined.length : 0;
+
+  return el("div", {}, [
+    el("div", { class: "card" }, [
+      el("h2", { text: "3-App Batch Combiner (1-Turn Gemini Run)" }),
+      el("p", { class: "muted", text: "Drop up to 3 compact Grok specs below, then copy the combined prompt into a fresh Gemini chat to package and email all three PWAs in a single turn." })
+    ].concat([0, 1, 2].map(function (idx) {
+      return el("div", { style: "margin-bottom:0.85rem" }, [
+        el("div", { class: "row", style: "justify-content:space-between;margin-bottom:0.3rem" }, [
+          el("strong", { style: "font-size:0.85rem", text: "App Slot " + (idx + 1) }),
+          el("span", { class: "muted", style: "margin:0;font-size:0.75rem", text: state.batchSlots[idx].length + " chars" })
+        ]),
+        el("textarea", {
+          class: "box", style: "min-height:5.5rem",
+          placeholder: "Paste Grok Build Spec #" + (idx + 1) + " here…",
+          value: state.batchSlots[idx],
+          onInput: function (e) {
+            state.batchSlots[idx] = e.target.value;
+            save();
+            render();
+          }
+        })
+      ]);
+    })).concat([
+      el("div", { class: "stat-row", style: "margin-bottom:0.75rem" }, [
+        el("span", { text: filled.length + " of 3 slots loaded" }),
+        el("span", { class: "muted", style: "margin:0", text: totalChars.toLocaleString() + " total chars (~" + Math.ceil(totalChars / 4).toLocaleString() + " tokens)" })
+      ]),
+      el("div", { class: "row" }, [
+        el("button", {
+          class: "btn amber", type: "button",
+          text: "Copy Combined Batch Prompt",
+          onClick: function () {
+            if (!filled.length) { notify("Load at least 1 spec first"); return; }
+            copyText(combined, filled.length + "-app batch");
+          }
+        }),
+        el("button", {
+          class: "btn danger", type: "button", text: "Reset Slots",
+          onClick: function () { state.batchSlots = ["", "", ""]; save(); render(); }
+        })
+      ])
+    ]))
+  ]);
+}
+
+function renderQueue() {
+  const STAGES = ["In Grok", "Spec Extracted", "PWA Built", "Emailed to Awen", "Live on GitHub"];
+  return el("div", {}, [
+    el("div", { class: "card" }, [
+      el("h2", { text: "PWA Shelf & Relay Queue" }),
+      el("p", { class: "muted", text: "Track every project across Grok Build, Gemini PWA packaging, Awen's audit desk, and GitHub Pages." }),
+      el("div", { class: "row", style: "margin-bottom:1rem" }, [
+        el("input", {
+          class: "box", style: "flex:1;min-width:12rem;font-family:inherit",
+          placeholder: "New app title…", value: newAppName,
+          onInput: function (e) { newAppName = e.target.value; }
+        }),
+        el("select", {
+          class: "box", style: "width:auto;font-family:inherit",
+          onChange: function (e) { newAppStage = e.target.value; }
+        }, STAGES.map(function (st) {
+          return el("option", { value: st, selected: newAppStage === st, text: st });
+        })),
+        el("button", {
+          class: "btn primary", type: "button", text: "Add",
+          onClick: function () {
+            const nm = newAppName.trim();
+            if (!nm) return;
+            state.queue.push({ id: Date.now().toString(36), name: nm, stage: newAppStage });
+            newAppName = "";
+            save();
+            render();
+          }
+        })
+      ]),
+      el("div", { style: "display:flex;flex-direction:column;gap:0.55rem" }, state.queue.map(function (item) {
+        return el("div", {
+          style: "display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;padding:0.65rem 0.8rem;border:1px solid var(--border);border-radius:10px;background:var(--bg)"
+        }, [
+          el("strong", { style: "font-size:0.92rem", text: item.name }),
+          el("div", { class: "row" }, [
+            el("select", {
+              class: "box", style: "width:auto;padding:0.35rem 0.6rem;font-family:inherit;font-size:0.8rem",
+              onChange: function (e) {
+                item.stage = e.target.value;
+                save();
+                render();
+              }
+            }, STAGES.map(function (st) {
+              return el("option", { value: st, selected: item.stage === st, text: st });
+            })),
+            el("button", {
+              class: "btn danger", style: "min-height:34px;padding:0.25rem 0.6rem;font-size:0.76rem",
+              type: "button", text: "×",
+              onClick: function () {
+                state.queue = state.queue.filter(function (x) { return x.id !== item.id; });
+                save();
+                render();
+              }
+            })
+          ])
+        ]);
+      }))
+    ])
+  ]);
+}
+
+function render() {
+  applyTheme();
+  const root = document.getElementById("app");
+  root.replaceChildren();
+
+  root.appendChild(el("header", {}, [
+    el("div", { class: "wrap" }, [
+      el("div", { class: "head-bar" }, [
+        el("div", { class: "brand" }, [
+          el("h1", { text: "Relay Desk" }),
+          el("p", { text: "Grok → Gemini → Awen · Token-Budget Workbench" })
+        ]),
+        el("button", {
+          class: "btn", type: "button",
+          text: state.theme === "dark" ? "Light" : "Dark",
+          onClick: function () {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            save();
+            render();
+          }
+        })
+      ]),
+      el("div", { class: "tabs" }, [
+        { id: "prompts", label: "1. Desk Prompts" },
+        { id: "meter", label: "2. Token Meter & Split" },
+        { id: "batch", label: "3. 3-App Batcher" },
+        { id: "queue", label: "4. Shelf Queue" }
+      ].map(function (t) {
+        return el("button", {
+          class: "tab" + (tab === t.id ? " on" : ""),
+          type: "button", text: t.label,
+          onClick: function () { tab = t.id; render(); }
+        });
+      }))
+    ])
+  ]));
+
+  const main = el("main", {}, [
+    el("div", { class: "wrap" }, [
+      tab === "prompts" ? renderPrompts()
+        : tab === "meter" ? renderMeter()
+        : tab === "batch" ? renderBatch()
+        : renderQueue()
+    ])
+  ]);
+  root.appendChild(main);
+
+  if (toastMsg) {
+    root.appendChild(el("div", { class: "toast", text: toastMsg }));
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+
+applyTheme();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#131518"/>
+  <rect x="34" y="34" width="444" height="444" rx="74" fill="none" stroke="#2c313a" stroke-width="4"/>
+  <circle cx="152" cy="212" r="34" fill="#1d2127" stroke="#60a5fa" stroke-width="6"/>
+  <circle cx="360" cy="212" r="34" fill="#1d2127" stroke="#34d399" stroke-width="6"/>
+  <circle cx="256" cy="328" r="38" fill="#1d2127" stroke="#f59e0b" stroke-width="6"/>
+  <path d="M186 212h140M172 240l62 62M340 240l-62 62" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+  <text x="256" y="446" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="4">RELAY DESK</text>
+</svg>

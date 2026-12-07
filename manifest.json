@@ -1,0 +1,19 @@
+{
+  "name": "Multi-AI Relay Workbench",
+  "short_name": "Relay Desk",
+  "description": "Offline staging desk for cross-AI prompt templates, 3,500-char token budgeting, batch combining, and PWA relay tracking.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#131518",
+  "theme_color": "#131518",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
